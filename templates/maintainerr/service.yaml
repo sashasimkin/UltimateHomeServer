@@ -1,0 +1,18 @@
+{{- $app := .Values.services.maintainerr | default dict }}
+{{- if $app.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: maintainerr
+  namespace: {{ .Values.common.namespace }}
+  labels:
+    app.kubernetes.io/name: maintainerr
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 6246
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: maintainerr
+{{- end }}

@@ -59,6 +59,7 @@ Here are some useful resources to get you started:
 - [`bazarr`](https://www.bazarr.media/): Automated subtitles for sonarr & radarr.
 - [`unpackerr`](https://unpackerr.zip/): Extract completed Sonarr downloads from archives before import.
 - 👁️ [`seerr`](https://seerr.dev/): A request management and media discovery tool for Jellyfin, Plex and Emby.
+- [`maintainerr`](https://docs.maintainerr.info/): Collection-based media cleanup.
 - 📊 [`tautulli`](https://tautulli.com/): Monitor your Plex Media Server.
 - 🐇 [`autobrr`](https://autobrr.com/): Automatically search and download from IRC.
 ### Download
@@ -119,6 +120,19 @@ path and `downloads.mountPath` is the path visible inside both applications.
 The chart does not create the API Secret or expose a web service. The selected
 node must have the configured host path, with write permissions for the
 Unpackerr process.
+
+#### Maintainerr collection cleanup
+
+Enable `services.maintainerr` and set `persistence.claimName` to a writable
+claim in the release namespace. The single replica stores its SQLite database
+and integration settings at `/opt/data` as UID and GID 1000. The chart mounts
+only that claim. Connect the media server, Arr services, and download client
+in Maintainerr.
+
+Maintainerr's web interface has no built-in authentication. The chart uses a
+ClusterIP service and blocks Pod ingress by default. Access it with
+`kubectl -n <namespace> port-forward svc/maintainerr 6246:6246`. For proxy
+access, use an authenticated proxy and add a NetworkPolicy allowing its traffic.
 
 #### Monobank to Firefly III webhook
 

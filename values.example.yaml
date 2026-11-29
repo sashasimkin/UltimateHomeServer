@@ -237,6 +237,15 @@ services:
         ports:
             http: 5055
         config: /opt/seerr/config
+    maintainerr:
+        enabled: false
+        image:
+            repository: ghcr.io/maintainerr/maintainerr
+            tag: "3.33.0"
+            pullPolicy: IfNotPresent
+        persistence:
+            claimName: maintainerr-data
+        affinity: {}
     actualbudget:
         enabled: false
         replicaCount: 1
