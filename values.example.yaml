@@ -427,6 +427,7 @@ services:
         nodePorts:
             p2p: 30081
             p2pudp: 30081
+        externalTrafficPolicy: Cluster
         config: /opt/qbittorrent/config
         data: /data/torrents
     radarr:
