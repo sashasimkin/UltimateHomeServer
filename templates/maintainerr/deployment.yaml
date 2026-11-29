@@ -1,0 +1,72 @@
+{{- $app := .Values.services.maintainerr | default dict }}
+{{- if $app.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maintainerr
+  namespace: {{ .Values.common.namespace }}
+  labels:
+    app.kubernetes.io/name: maintainerr
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: maintainerr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: maintainerr
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: maintainerr
+          image: "{{ $app.image.repository }}:{{ $app.image.tag }}"
+          imagePullPolicy: {{ $app.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: TZ
+              value: {{ .Values.common.tz | quote }}
+          ports:
+            - name: http
+              containerPort: 6246
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /api/health/ready
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /api/health/ready
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/health/live
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ required "services.maintainerr.persistence.claimName is required" ($app.persistence | default dict).claimName | quote }}
+      {{- with $app.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
