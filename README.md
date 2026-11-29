@@ -64,6 +64,11 @@ Here are some useful resources to get you started:
 ### Download
 - ⏬ [`qbittorrent`](https://www.qbittorrent.org/): A lightweight and feature-rich torrent client.
 - 📰 [`sabnzbd`](https://sabnzbd.org/): The automated Usenet download tool.
+
+Set `services.qbittorrent.externalTrafficPolicy: Local` to preserve peer
+source IPs on the TCP and UDP NodePorts. With this policy, send external traffic
+to a node that runs a ready qBittorrent pod. The default is `Cluster`.
+
 ### Network
 - 🌐 [`traefik`](https://doc.traefik.io/): A kubernetes native high-performance web server and reverse proxy.
 - ☁️ [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/): Expose services running on your home network to the internet.

@@ -8,6 +8,9 @@ metadata:
     app.kubernetes.io/name: qbittorrent
 spec:
   type: NodePort #ClusterIP
+  {{- with .Values.services.qbittorrent.externalTrafficPolicy }}
+  externalTrafficPolicy: {{ . }}
+  {{- end }}
   ports:
     - name: p2p
       port: {{ .Values.services.qbittorrent.ports.p2p }}
