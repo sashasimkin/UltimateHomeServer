@@ -1,4 +1,5 @@
 {{- $app := .Values.services.maintainerr | default dict }}
+{{- $ingress := $app.ingress | default dict }}
 {{- if $app.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -11,5 +12,19 @@ spec:
       app.kubernetes.io/name: maintainerr
   policyTypes:
     - Ingress
+  {{- if $ingress.enabled }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ required "services.maintainerr.ingress.proxyNamespace is required" $ingress.proxyNamespace | quote }}
+          podSelector:
+            matchLabels:
+              {{- toYaml (required "services.maintainerr.ingress.proxyPodLabels is required" $ingress.proxyPodLabels) | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 6246
+  {{- else }}
   ingress: []
+  {{- end }}
 {{- end }}

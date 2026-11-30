@@ -246,6 +246,12 @@ services:
         persistence:
             claimName: maintainerr-data
         affinity: {}
+        ingress:
+            enabled: false
+            host: ""
+            authSecret: ""
+            proxyNamespace: ""
+            proxyPodLabels: {}
     actualbudget:
         enabled: false
         replicaCount: 1

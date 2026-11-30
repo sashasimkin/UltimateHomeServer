@@ -131,8 +131,10 @@ in Maintainerr.
 
 Maintainerr's web interface has no built-in authentication. The chart uses a
 ClusterIP service and blocks Pod ingress by default. Access it with
-`kubectl -n <namespace> port-forward svc/maintainerr 6246:6246`. For proxy
-access, use an authenticated proxy and add a NetworkPolicy allowing its traffic.
+`kubectl -n <namespace> port-forward svc/maintainerr 6246:6246`. To enable the
+HTTPS route, set `services.maintainerr.ingress` with `host`, an existing Traefik
+BasicAuth Secret named by `authSecret`, and the Traefik `proxyNamespace` and
+`proxyPodLabels`. The NetworkPolicy allows only that proxy to reach port 6246.
 
 #### Monobank to Firefly III webhook
 

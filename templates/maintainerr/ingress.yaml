@@ -1,0 +1,36 @@
+{{- $app := .Values.services.maintainerr | default dict }}
+{{- $ingress := $app.ingress | default dict }}
+{{- if and $app.enabled $ingress.enabled }}
+{{- $host := required "services.maintainerr.ingress.host is required" $ingress.host }}
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: maintainerr-auth
+  namespace: {{ .Values.common.namespace }}
+spec:
+  basicAuth:
+    secret: {{ required "services.maintainerr.ingress.authSecret is required" $ingress.authSecret | quote }}
+    realm: Maintainerr
+    removeHeader: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: maintainerr-ingress
+  namespace: {{ .Values.common.namespace }}
+  labels:
+    app.kubernetes.io/name: maintainerr
+spec:
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: {{ printf "Host(`%s`)" $host | quote }}
+      middlewares:
+        - name: default-headers
+        - name: maintainerr-auth
+      services:
+        - name: maintainerr
+          port: 6246
+  tls:
+    secretName: {{ required "services.traefik.tlsSecretName is required for Maintainerr ingress" .Values.services.traefik.tlsSecretName | quote }}
+{{- end }}
