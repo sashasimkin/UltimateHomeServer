@@ -1,0 +1,11 @@
+{{- $dnsForwarder := dig "dnsForwarder" (dict) .Values.services.homeassistant }}
+{{- if and .Values.services.homeassistant.enabled $dnsForwarder.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homeassistant-dns-forwarder
+  namespace: {{ .Values.common.namespace }}
+data:
+  Corefile: |
+{{ required "homeassistant.dnsForwarder.corefile is required" $dnsForwarder.corefile | indent 4 }}
+{{- end }}

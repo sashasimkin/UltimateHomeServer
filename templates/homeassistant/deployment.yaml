@@ -1,4 +1,5 @@
 {{- if .Values.services.homeassistant.enabled }}
+{{- $dnsForwarder := dig "dnsForwarder" (dict) .Values.services.homeassistant }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -18,6 +19,10 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: homeassistant
+      {{- if $dnsForwarder.enabled }}
+      annotations:
+        checksum/dns-forwarder: {{ include (print $.Template.BasePath "/homeassistant/dns-configmap.yaml") . | sha256sum }}
+      {{- end }}
     spec:
       {{- with .Values.services.homeassistant.dnsPolicy }}
       dnsPolicy: {{ . | quote }}
@@ -64,7 +69,41 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
+        {{- if $dnsForwarder.enabled }}
+        - name: dns-forwarder
+          image: {{ required "homeassistant.dnsForwarder.image is required" $dnsForwarder.image | quote }}
+          imagePullPolicy: {{ default "IfNotPresent" $dnsForwarder.imagePullPolicy }}
+          args: ["-conf", "/etc/dns/Corefile"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 18080
+            periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add: [NET_BIND_SERVICE]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: dns-forwarder-config
+              mountPath: /etc/dns
+              readOnly: true
+        {{- end }}
       volumes:
+        {{- if $dnsForwarder.enabled }}
+        - name: dns-forwarder-config
+          configMap:
+            name: homeassistant-dns-forwarder
+        {{- end }}
         - name: homeassistant-data
           persistentVolumeClaim:
             claimName: {{ include "ultimatehomeserver.persistence.claimName" .Values.services.homeassistant }}
