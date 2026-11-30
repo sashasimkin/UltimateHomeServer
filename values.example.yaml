@@ -154,6 +154,11 @@ services:
         # With dnsPolicy: None, dnsConfig.nameservers must be provided.
         dnsPolicy: ""
         dnsConfig: {}
+        # Optional DNS sidecar; supply a complete CoreDNS Corefile when enabled.
+        dnsForwarder:
+            enabled: false
+            image: ""
+            corefile: ""
         hostAliases: []
         usbPassthrough: true
         # USB on OrangePI 5

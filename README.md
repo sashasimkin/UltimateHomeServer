@@ -295,3 +295,11 @@ the ConfigMap as a directory; changes to it trigger a Deployment rollout.
 Enable `services.tuyaIpc` to deploy the bridge with persistent pairing state.
 Use `bin/tuya-ipc` to pair cameras and list RTSP endpoints. Configure paths in
 `services.mediamtx.paths`.
+
+### Home Assistant DNS forwarder
+
+Optionally enable `services.homeassistant.dnsForwarder` with a CoreDNS image and
+`corefile`. The chart adds a DNS sidecar and mounts the Corefile; configure
+`dnsPolicy` and `dnsConfig` explicitly for the deployment. The sidecar listens
+for health checks on port 18080, so its Corefile must enable `health :18080`.
+The Corefile and upstreams are deployment-specific.
