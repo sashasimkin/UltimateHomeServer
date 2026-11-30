@@ -225,6 +225,8 @@ cluster pulls.
 #### Tuya IPC camera streams
 
 The `services.mediamtx` service is an opt-in RTSP server for camera streams.
+Set `services.mediamtx.existingEnvSecret` to the name of an existing Kubernetes Secret to load its keys as environment variables. For example, a Secret key such as `MTX_PATHS_CAMERA_SOURCE` can provide a credential-bearing source URL without placing it in the ConfigMap. Create and manage the Secret separately.
+
 Set `services.mediamtx.enabled: true` and add one entry per stream under
 `services.mediamtx.paths`. MoQ is disabled by default. Set
 `services.mediamtx.moq.enabled: true` to turn on its HTTP/2 listener on port

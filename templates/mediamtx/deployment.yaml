@@ -38,6 +38,11 @@ spec:
           workingDir: /tmp/moq-tls
           {{- end }}
           args: ["/config/mediamtx.yml"]
+          {{- with $mediamtx.existingEnvSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ . | quote }}
+          {{- end }}
           ports:
             - name: rtsp
               containerPort: {{ $mediamtx.ports.rtsp }}
