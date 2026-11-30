@@ -307,6 +307,8 @@ services:
 
     mediamtx:
         enabled: false
+        # Optional existing Secret containing MediaMTX environment variables.
+        existingEnvSecret: ""
         replicaCount: 1
         image:
             repository: bluenviron/mediamtx
