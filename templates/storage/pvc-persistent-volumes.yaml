@@ -7,7 +7,7 @@ metadata:
   name: {{ required (printf "common.storage.persistentVolumes.%s.claimName is required when create is true" $name) $volume.claimName }}
   namespace: {{ $.Values.common.namespace }}
   labels:
-    app.kubernetes.io/name: {{ $name }}
+    {{- toYaml (merge (dict "app.kubernetes.io/name" $name) ($volume.labels | default dict)) | nindent 4 }}
 spec:
   accessModes:
 {{ toYaml ($volume.accessModes | default (list "ReadWriteOnce")) | nindent 4 }}
