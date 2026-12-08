@@ -1,0 +1,108 @@
+{{- $app := .Values.services.shredarr | default dict }}
+{{- if $app.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shredarr
+  namespace: {{ .Values.common.namespace }}
+  labels:
+    app.kubernetes.io/name: shredarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shredarr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: shredarr
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        - name: copy-rclone
+          image: {{ required "services.shredarr.rcloneImage is required" $app.rcloneImage | quote }}
+          command: ["/bin/sh", "-ec", "cp /usr/local/bin/rclone /tools/rclone"]
+          volumeMounts:
+            - name: tools
+              mountPath: /tools
+      containers:
+        - name: shredarr
+          image: "{{ $app.image.repository }}:{{ $app.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: {{ .Values.common.tz | quote }}
+            - name: PATH
+              value: /tools:/app/.venv/bin:/usr/local/bin:/usr/bin:/bin
+            - name: SHREDARR_STORAGE_SENTINEL
+              value: {{ required "services.shredarr.sentinel is required" $app.sentinel | quote }}
+            - name: SHREDARR_STORAGE_REMOTE
+              value: {{ required "services.shredarr.remoteSentinel is required" $app.remoteSentinel | quote }}
+            - name: SHREDARR_READ_ONLY
+              value: {{ default false $app.readOnly | quote }}
+            - name: RCLONE_CONFIG_STORAGEBOX_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "services.shredarr.backendRuntimeSecret is required" $app.backendRuntimeSecret }}
+                  key: hostname
+            - name: RCLONE_CONFIG_STORAGEBOX_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $app.backendRuntimeSecret }}
+                  key: username
+          ports:
+            - name: http
+              containerPort: 8089
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: rclone
+              mountPath: /config/rclone
+              readOnly: true
+            - name: tools
+              mountPath: /tools
+              readOnly: true
+            - name: library
+              mountPath: /library
+              readOnly: true
+            - name: downloads
+              mountPath: /downloads
+              readOnly: true
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ required "services.shredarr.persistence.claimName is required" $app.persistence.claimName }}
+        - name: library
+          persistentVolumeClaim:
+            claimName: {{ required "services.shredarr.libraryClaim is required" $app.libraryClaim }}
+            readOnly: true
+        - name: rclone
+          secret:
+            secretName: {{ required "services.shredarr.rcloneSecret is required" $app.rcloneSecret }}
+            defaultMode: 0440
+        - name: tools
+          emptyDir: {}
+        - name: downloads
+          hostPath:
+            path: {{ required "services.shredarr.downloadsPath is required" $app.downloadsPath | quote }}
+            type: Directory
+      {{- with $app.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

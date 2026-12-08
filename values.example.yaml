@@ -257,6 +257,25 @@ services:
             authSecret: ""
             proxyNamespace: ""
             proxyPodLabels: {}
+    shredarr:
+        enabled: false
+        image:
+            repository: ghcr.io/example/shredarr
+            tag: latest
+        persistence:
+            claimName: shredarr-data
+        libraryClaim: media-library
+        downloadsPath: /data/downloads
+        rcloneImage: rclone/rclone:1.76.0
+        rcloneSecret: rclone-config
+        backendRuntimeSecret: storagebox-runtime
+        sentinel: /library/.ready
+        remoteSentinel: "media-crypt:.ready"
+        readOnly: true
+        ingressSources: []
+        ingress:
+            enabled: false
+            host: ""
     actualbudget:
         enabled: false
         replicaCount: 1
