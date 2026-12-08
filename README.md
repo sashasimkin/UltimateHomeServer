@@ -60,6 +60,7 @@ Here are some useful resources to get you started:
 - [`unpackerr`](https://unpackerr.zip/): Extract completed Sonarr downloads from archives before import.
 - 👁️ [`seerr`](https://seerr.dev/): A request management and media discovery tool for Jellyfin, Plex and Emby.
 - [`maintainerr`](https://docs.maintainerr.info/): Collection-based media cleanup.
+- [`shredarr`](https://github.com/jimbos-slop-shop/shredarr): Cleanup after a media-server deletion.
 - 📊 [`tautulli`](https://tautulli.com/): Monitor your Plex Media Server.
 - 🐇 [`autobrr`](https://autobrr.com/): Automatically search and download from IRC.
 ### Download
@@ -109,6 +110,15 @@ with `services.apprise.existingSecret`. The chart neither creates that Secret
 nor interprets its contents, so credentials remain outside chart values and
 logs. `attachSize` defaults to `0`; a deployment enabling attachments must
 provide an appropriate writable attachment volume separately.
+
+#### Shredarr
+
+Enable `services.shredarr` with a single-writer config PVC, a read-only
+library claim and download path, and an image with the storage-availability
+guard. Configure its rclone image, remote settings Secret, runtime Secret and
+both probe paths. `readOnly` enables Shredarr's integration test mode.
+`ingressSources` controls which workloads can reach its web API. Its optional
+HTTPS route uses the application's own password authentication.
 
 #### Unpackerr archive extraction
 

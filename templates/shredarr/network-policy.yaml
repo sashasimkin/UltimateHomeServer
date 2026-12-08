@@ -1,0 +1,21 @@
+{{- $app := .Values.services.shredarr | default dict }}
+{{- if $app.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: shredarr
+  namespace: {{ .Values.common.namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: shredarr
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range $app.ingressSources }}
+        - {{ toYaml . | nindent 10 | trim }}
+        {{- end }}
+      ports:
+        - protocol: TCP
+          port: 8089
+{{- end }}

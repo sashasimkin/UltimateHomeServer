@@ -1,0 +1,21 @@
+{{- $app := .Values.services.shredarr | default dict }}
+{{- $ingress := $app.ingress | default dict }}
+{{- if and $app.enabled $ingress.enabled }}
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: shredarr-ingress
+  namespace: {{ .Values.common.namespace }}
+spec:
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: {{ printf "Host(`%s`)" (required "services.shredarr.ingress.host is required" $ingress.host) | quote }}
+      middlewares:
+        - name: default-headers
+      services:
+        - name: shredarr
+          port: 8089
+  tls:
+    secretName: {{ required "services.traefik.tlsSecretName is required" .Values.services.traefik.tlsSecretName | quote }}
+{{- end }}
