@@ -131,6 +131,22 @@ The chart does not create the API Secret or expose a web service. The selected
 node must have the configured host path, with write permissions for the
 Unpackerr process.
 
+Optional `services.unpackerr.extraEnv` accepts Kubernetes `env` entries,
+including `valueFrom` Secret references. Do not duplicate the environment
+variables already defined by the chart. For Unpackerr v1.1, disable its default
+HTTP listener if not needed with:
+
+```yaml
+services:
+  unpackerr:
+    extraEnv:
+      - name: UN_WEBSERVER_LISTEN_ADDR
+        value: ""
+```
+
+This also disables the UI and metrics; no Service does not prevent pod-network
+access to a listening process.
+
 #### Maintainerr collection cleanup
 
 Enable `services.maintainerr` and set `persistence.claimName` to a writable

@@ -35,6 +35,9 @@ spec:
                   key: {{ .Values.services.unpackerr.sonarr.apiKeySecretKey | quote }}
             - name: UN_SONARR_0_PATHS
               value: {{ .Values.services.unpackerr.downloads.mountPath | quote }}
+            {{- with .Values.services.unpackerr.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           volumeMounts:
             - name: downloads
               mountPath: {{ .Values.services.unpackerr.downloads.mountPath | quote }}
