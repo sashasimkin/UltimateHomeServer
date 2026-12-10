@@ -519,6 +519,7 @@ services:
     unpackerr:
         enabled: false
         replicaCount: 1
+        extraEnv: []
         image:
             repository: ghcr.io/unpackerr/unpackerr
             tag: latest
