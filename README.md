@@ -82,6 +82,37 @@ to a node that runs a ready qBittorrent pod. The default is `Cluster`.
 ### Finance
 - 🏦 [`monobank-firefly3-bot`](https://github.com/sashasimkin/monobank-firefly3-bot): Import Monobank transactions into Firefly III through a webhook.
 
+#### Home Assistant extra volumes
+
+`services.homeassistant.extraVolumes` and `extraVolumeMounts` accept Kubernetes
+volume and container volumeMount entries. They default to empty lists and are
+appended to the existing volumes and Home Assistant mounts; use distinct names
+and mount paths. The referenced ConfigMap must already exist in the namespace.
+`podAnnotations` defaults to an empty map and can carry a consumer-managed
+checksum to trigger a rollout when configuration changes. The chart does not
+calculate that checksum; `checksum/dns-forwarder` is reserved and rejected.
+A ConfigMap mounted with `subPath` does not receive live updates; arrange a
+rollout when its contents change. Directory mounts can update eventually.
+
+```yaml
+services:
+  homeassistant:
+    extraVolumes:
+      - name: extra-config
+        configMap:
+          name: example-config
+    extraVolumeMounts:
+      - name: extra-config
+        mountPath: /config/example.yaml
+        subPath: example.yaml
+        readOnly: true
+      - name: extra-config
+        mountPath: /etc/example
+        readOnly: true
+    podAnnotations:
+      checksum/extra-config: "replace-when-config-changes"
+```
+
 #### Home Assistant USB passthrough
 
 Set `services.homeassistant.usbPassthrough: true` to mount the node's `/dev`

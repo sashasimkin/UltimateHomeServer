@@ -160,6 +160,11 @@ services:
             image: ""
             corefile: ""
         hostAliases: []
+        # Additional Kubernetes volumes and Home Assistant container mounts.
+        extraVolumes: []
+        extraVolumeMounts: []
+        # checksum/dns-forwarder is reserved for the DNS sidecar.
+        podAnnotations: {}
         usbPassthrough: true
         # USB on OrangePI 5
         privileged: true
